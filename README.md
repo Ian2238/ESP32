@@ -10,7 +10,7 @@
 
 目前包含的專案：
 
-- 蒙娜麗莎（TFT 播放器）
+- 蒙娜麗莎（TFT 播放器，v1.7.1-lowpwr：背光接 3V3，舵機已拔；見 examples/monalisa/）
 - s3-climate（溫濕度／土壤）
 - CAM + OLED
 - 魚缸控制盤 v0.1（2.4吋 UNO 觸控屏＋浮球液位）：3D `#aquarium-panel`；2D 圖／Wokwi／腳位表／韌體在 `examples/aquarium-panel/`
