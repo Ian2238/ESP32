@@ -1,26 +1,28 @@
-/* 蒙娜麗莎 v1.6 目前接線（一般 44 腳 ESP32-S3）
+/* 蒙娜麗莎 v1.7.1-lowpwr 目前接線（一般 44 腳 ESP32-S3，MAC 7C:4F:AD:1D:1C:6C）
  * 來源：
- *  - TFT／RGB 孔位：monalisa-devtest-v05-sensors/wiring/gen3d.py（v0.5 圖，之後各版 TFT／RGB 線都沒動）
- *  - 腳位：monalisa-devtest-v16-ticker/monalisa_player/board_config.h
- *  - DHT11：monalisa-devtest-v16-ticker/wiring/README_zh-TW.md（預定，還沒接）
+ *  - TFT／RGB 孔位：monalisa-devtest-v05-sensors/wiring（v0.5 圖，之後各版 TFT／RGB 線都沒動）
+ *  - 腳位：monalisa-devtest-v171-lowpwr/monalisa_player/board_config.h
+ *  - DHT11：同目錄 wiring/README_zh-TW.md（預定，還沒接）
+ * 今晚確認：SG90 舵機已拔掉（不畫）；TFT 背光 BLK 直接接 3V3，沒有背光 GPIO。
  * 孔位寫法 'L:I17' = 左麵包板 I 排第 17 欄；'R:G59' = 右麵包板 G 排第 59 欄。
+ * 麵包板模板不可改：上排＝左 J 第 2–23 欄，下排＝右 C 第 2–23 欄，USB 在第 2 欄那一端。
  */
 WD.addProject({
   id: 'monalisa',
-  title: '蒙娜麗莎：目前接線（v1.6）',
-  short: '蒙娜麗莎 v1.6',
-  subtitle: '2.4 吋 TFT＋RGB 燈；DHT11 預定',
+  title: '蒙娜麗莎：目前接線（v1.7.1-lowpwr）',
+  short: '蒙娜麗莎 v1.7.1',
+  subtitle: '2.4 吋 TFT＋RGB 燈；背光接 3V3；DHT11 預定；舵機已拔',
   status: 'ok',
-  intro: '一般 44 腳 ESP32-S3 跨在兩塊麵包板中間：上排插左麵包板 J 排第 2–23 欄，下排插右麵包板 C 排第 2–23 欄，USB 在第 2 欄那一端。TFT 和 RGB 燈已經接好在用；DHT11 是預定，還沒接（圖上用條紋線表示）。',
+  intro: '一般 44 腳 ESP32-S3 跨在兩塊麵包板中間：上排插左麵包板 J 排第 2–23 欄，下排插右麵包板 C 排第 2–23 欄，USB 在第 2 欄那一端。對應韌體 v1.7.1-lowpwr。TFT 和 RGB 燈已經接好在用；TFT 背光（BLK）直接接 3V3，沒有背光 GPIO。SG90 舵機已拔掉，本版不接、不畫。DHT11 是預定，還沒接（圖上用條紋線表示）。PIR、HW-485、HW-494 觸摸本版韌體停用。',
   board: { type: 's3_44', top: 'L:J2', bottom: 'R:C2' },
   modules: [
     { id: 'tft', type: 'tft', name: '2.4 吋 TFT（ILI9341 240×320）', short: 'TFT', at: 'L:E50',
       pins: ['GND', 'VCC', 'SCL', 'SDA', 'RES', 'DC', 'CS', 'BLK'], screen: 'monalisa',
-      desc: 'SPI 螢幕，背面標 MRD TFT240_8P_CS。VCC 和 BLK（背光）都接 3V3。' },
+      desc: 'SPI 螢幕，背面標 MRD TFT240_8P_CS。VCC 和 BLK（背光）都直接接 3V3，沒有背光 GPIO。' },
     { id: 'rgb', type: 'rgbled', name: 'RGB 燈 HW-478（共陰）', short: 'RGB', at: 'L:C30', pins: ['−', 'R', 'G', 'B'], ledColor: '#ffffff',
       desc: '共陰極 RGB，R／G／B 各串 220Ω，− 接 GND。' },
     { id: 'dht', type: 'dht11', name: 'DHT11 溫濕度（預定）', short: 'DHT11', at: 'R:I59', pins: ['S', '+', '−'], status: 'planned',
-      desc: '三腳模組，左到右 S、+、−。+ 只能接 3V3。' }
+      desc: '三腳模組，左到右 S、+、−。+ 只能接 3V3。韌體已讀 GPIO7，還沒接。' }
   ],
   wires: [
     { id: 'tft_gnd', label: 'TFT GND', func: 'gnd', from: 'L:H2', to: 'L:D50', pin: 'GND', modPin: 'GND' },
@@ -30,7 +32,7 @@ WD.addProject({
     { id: 'tft_rst', label: 'TFT RES（重置）', func: 'sig', color: '#8e44ad', from: 'L:I5', to: 'L:D54', pin: '13', modPin: 'RES' },
     { id: 'tft_dc', label: 'TFT DC', func: 'sig', color: '#2980b9', from: 'L:I9', to: 'L:D55', pin: '9', modPin: 'DC' },
     { id: 'tft_cs', label: 'TFT CS', func: 'sig', color: '#e84393', from: 'L:I8', to: 'L:D56', pin: '10', modPin: 'CS' },
-    { id: 'tft_blk', label: 'TFT BLK（背光）', func: 'pwr', color: '#c62828', from: 'L:I23', to: 'L:D57', pin: '3V3', modPin: 'BLK', note: '背光常亮，接 3V3' },
+    { id: 'tft_blk', label: 'TFT BLK（背光）', func: 'pwr', color: '#c62828', from: 'L:I23', to: 'L:D57', pin: '3V3', modPin: 'BLK', note: '背光常亮，直接接 3V3，沒有 GPIO' },
     { id: 'rgb_r', label: 'RGB R 跳線', func: 'sig', color: '#ff7043', from: 'L:I14', to: 'L:A34', pin: '17', via: '→ 220Ω → R' },
     { id: 'rgb_rr', kind: 'resistor', label: 'R 的 220Ω', value: '220Ω', from: 'L:A34', to: 'L:A31', modPin: 'R', func: 'sig', color: '#8d6e63', note: '串在 GPIO17 和 R 之間' },
     { id: 'rgb_g', label: 'RGB G 跳線', func: 'sig', color: '#2e7d32', from: 'L:I15', to: 'L:B35', pin: '16', via: '→ 220Ω → G' },
@@ -52,7 +54,7 @@ WD.addProject({
     { title: 'TFT RES＝GPIO13', wires: ['tft_rst'], text: '從左 I5（GPIO13）接到左 D54。' },
     { title: 'TFT DC＝GPIO9', wires: ['tft_dc'], text: '從左 I9（GPIO9）接到左 D55。' },
     { title: 'TFT CS＝GPIO10', wires: ['tft_cs'], text: '從左 I8（GPIO10）接到左 D56。' },
-    { title: 'TFT BLK 背光', wires: ['tft_blk'], text: '從左 I23（另一支 3V3）接到左 D57，背光就會常亮。' },
+    { title: 'TFT BLK 背光＝3V3', wires: ['tft_blk'], text: '從左 I23（另一支 3V3）接到左 D57，背光就會常亮。沒有背光 GPIO，不能用 PWM 調光。' },
     { title: '插上 RGB 燈', modules: ['rgb'], text: 'RGB 模組插左麵包板 C30–C33，左到右 −、R、G、B。' },
     { title: 'R＝GPIO17（串 220Ω）', wires: ['rgb_r', 'rgb_rr'], text: '跳線從左 I14（GPIO17）到左 A34，再用 220Ω 從 A34 跨到 A31（R 那一欄）。' },
     { title: 'G＝GPIO16（串 220Ω）', wires: ['rgb_g', 'rgb_gr'], text: '跳線從左 I15（GPIO16）到左 B35，220Ω 從 B35 跨到 B32（G 那一欄）。' },
@@ -67,7 +69,7 @@ WD.addProject({
     { target: 'board', title: 'ESP32-S3 44 腳', text: '跨兩塊麵包板，上排在左 J、下排在右 C。', dx: -60, dy: 110 },
     { target: 'usb', title: 'USB-C ×2', text: 'CH343 序列口＋原生 USB。接線前先拔掉。', dx: -40, dy: -130 },
     { target: 'antenna', title: '天線', text: '上面不要壓線。', dx: 30, dy: -120 },
-    { target: 'module:tft', title: '2.4 吋 TFT', text: 'SCL12・SDA11・CS10・DC9・RES13；VCC／BLK 接 3V3。', dx: 70, dy: -40 },
+    { target: 'module:tft', title: '2.4 吋 TFT', text: 'SCL12・SDA11・CS10・DC9・RES13；VCC／BLK 直接接 3V3。', dx: 70, dy: -40 },
     { target: 'module:rgb', title: 'RGB 燈', text: 'R17・G16・B15，各串 220Ω。', dx: -20, dy: -150 },
     { target: 'module:dht', title: 'DHT11（未接）', text: 'S→GPIO7、+→3V3、−→GND。', color: '#c2410c', dx: 40, dy: 40 }
   ],
@@ -76,22 +78,26 @@ WD.addProject({
     'TFT 的 VCC、BLK 和 DHT11 的 + 都接 3V3（左板第 22／23 欄），不要接第 3 欄的 5Vin。',
     'RGB 的 R／G／B 每一路都要串 220Ω，不能直接接 GPIO。',
     '同一欄 A–E（或 F–J）五個孔是相通的，不同模組的腳不要插在同一欄。',
-    '燒錄只燒 app（0x10000），Wi‑Fi 設定會保留。'
+    '燒錄只燒 app（0x10000），Wi‑Fi 設定會保留。',
+    'SG90 舵機已拔掉，不要再接到這塊板。'
   ],
   tbd: [
     '兩個 USB-C 哪個是 CH343、哪個是原生 USB，在板子上的上下位置還沒對過（不影響接線）。',
     'DHT11 還沒接：右 I59–I61 如果被 TFT 擋住，可以整組移到右板其他空的 3 欄，三條線跟著改同欄。',
-    'DHT11 GND 改走右 D3，是因為左板第 2 欄 F–I 依舊圖已插滿；如果現場左 2 還有空孔，插左 2 也可以。',
-    '舊的 PIR（GPIO4）、HW-485（GPIO14）韌體已停用，沒畫進來；實體是否還插著待確認。舊圖 HW-485 四支腳插在同一欄（左 B40–E40）會短路，不要照舊圖重接。'
+    'DHT11 GND 預定走右 D3，是因為舊圖左板第 2 欄 F–I 曾插滿；如果現場左 2 還有空孔，插左 2 也可以。',
+    'SG90 舵機已拔掉，本版韌體沒有舵機腳，圖上不畫。若之後要加回，須另配腳位並標成選配。',
+    '舊的 PIR（GPIO4）、HW-485（GPIO14）、HW-494 觸摸（曾用 GPIO7，現已改給 DHT11）韌體已停用，沒畫進來；實體是否還插著待確認。若還插著建議拔掉，避免佔孔。舊圖 HW-485 四支腳插在同一欄（左 B40–E40）會短路，不要照舊圖重接。',
+    'GPIO4、GPIO14 本版不使用。'
   ],
-  sources: 'monalisa-devtest-v05-sensors/wiring/gen3d.py（TFT、RGB 孔位）、monalisa-devtest-v16-ticker/monalisa_player/board_config.h（腳位）、monalisa-devtest-v16-ticker/wiring/README_zh-TW.md（DHT11）。',
-  code: `// 蒙娜麗莎 v1.6 腳位（摘自 board_config.h）
+  sources: '腳位：monalisa-devtest-v171-lowpwr/monalisa_player/board_config.h。TFT／RGB 孔位：monalisa-devtest-v05-sensors/wiring（之後各版未改）。DHT11 預定孔位：同專案 wiring/README_zh-TW.md。今晚確認：SG90 已拔；BLK 直接接 3V3。',
+  code: `// 蒙娜麗莎 v1.7.1-lowpwr 腳位（摘自 board_config.h）
 constexpr int TFT_SCK = 12, TFT_MOSI = 11, TFT_CS = 10;
-constexpr int TFT_DC = 9, TFT_RST = 13;        // VCC、BLK 接 3V3
+constexpr int TFT_DC = 9, TFT_RST = 13;        // VCC、BLK 直接接 3V3（無背光 GPIO）
 constexpr int LED_R_GPIO = 17;                  // 各串 220Ω
 constexpr int LED_G_GPIO = 16;
 constexpr int LED_B_GPIO = 15;
-constexpr int DHT_GPIO = 7;                     // DHT11（預定）
+constexpr int DHT_GPIO = 7;                     // DHT11（預定，尚未接）
+// 無舵機腳。PIR / HW-485 / 觸摸本版停用（GPIO4、GPIO14 不用）。
 
 #include <SPI.h>
 #include <Adafruit_ILI9341.h>
@@ -120,8 +126,8 @@ void loop() {
     label: 'RGB 燈換色＋SPI 訊號',
     run: async (api) => {
       const seq = [[[0, 220, 255], '開機青色'], [[255, 200, 0], '有通知：黃 255,200,0'], [[255, 40, 40], '紅'], [[40, 255, 80], '綠'], [[60, 90, 255], '藍'], [[255, 255, 255], '白']];
-      api.log('v1.6 模擬開機…');
-      api.pulse(['tft_sck', 'tft_mosi', 'tft_cs', 'tft_dc'], 4); api.log('[tft] SPI 40 MHz：GPIO12 時脈、GPIO11 資料');
+      api.log('v1.7.1-lowpwr 模擬開機…背光接 3V3，舵機未接');
+      api.pulse(['tft_sck', 'tft_mosi', 'tft_cs', 'tft_dc'], 4); api.log('[tft] SPI 40 MHz：GPIO12 時脈、GPIO11 資料；BLK→3V3');
       await api.wait(1200);
       for (let round = 0; round < 3 && api.running; round++) {
         for (const [c, name] of seq) {
