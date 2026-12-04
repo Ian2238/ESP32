@@ -1,56 +1,77 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>蒙娜麗莎 v1.7.1-lowpwr 接線</title>
+<title>蒙娜麗莎 v1.7.7 接線</title>
 <style>
   body{font:16px/1.5 system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222}
   h1{font-size:1.4rem;margin:0 0 8px}
   .warn{background:#fff5f5;border:1px solid #e74c3c;padding:10px 14px;border-radius:8px}
   .tbd{background:#fffbeb;border:1px solid #d97706;padding:10px 14px;border-radius:8px}
-  table{border-collapse:collapse;width:100%;font-size:14px}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:12px}
   th,td{border:1px solid #ddd;padding:6px 8px;text-align:left}
   th{background:#f4f4f4}
   img{max-width:100%;height:auto;border:1px solid #ddd;border-radius:6px}
   a{color:#1a5276}
   code{background:#f4f4f4;padding:1px 4px;border-radius:3px}
 </style>
-<h1>蒙娜麗莎 v1.7.1-lowpwr 目前接線</h1>
-<p>一般 44 腳 ESP32-S3（MAC 7C:4F:AD:1D:1C:6C）＋ 2.4 吋 ILI9341 TFT ＋ HW-478 共陰 RGB。互動 3D 圖在 <a href="../../index.html#monalisa">GitHub Pages #monalisa</a>。</p>
+<h1>蒙娜麗莎 v1.7.7 目前接線</h1>
+<p>新 S3（一般 44 腳 ESP32-S3，CH343 序號 5CF8035586，MAC 98:C3:77:B5:C4:A4）＋ GMT024-08-SPI8P 螢幕（ST7789 240×320，SPI 4 MHz）。互動 3D 圖在 <a href="../../index.html#monalisa">GitHub Pages #monalisa</a>。</p>
 <div class="warn">
-  <b>今晚確認</b>
+  <b>重點</b>
   <ul>
-    <li>TFT 背光 <b>BLK 直接接 3V3</b>（左 I23 → 左 D57），沒有背光 GPIO，不能 PWM 調光。</li>
-    <li><b>SG90 舵機已拔掉</b>，本版不接、不畫；韌體沒有舵機腳。</li>
-    <li>VCC／BLK／DHT11 + 只接 3V3，不要接左板第 3 欄 5Vin。接線前先拔 USB。</li>
+    <li>螢幕 <b>VCC 接 5Vin、BL 接 3V3</b>（兩條不同）。SCL＝12、SDA＝11、RST＝13、DC＝9、CS＝10。</li>
+    <li>實線＝已接；<b>虛線＝預定、尚未確認實際已接</b>（B-01 LED＋S8050、Type-C 四線）。</li>
+    <li>接線前先拔 USB；Type-C 的 5V 不要和板子 USB 同時插。</li>
   </ul>
 </div>
-<p><img src="wiring-monalisa-v171.svg" alt="蒙娜麗莎 v1.7.1-lowpwr 接線圖"></p>
-<p>靜態圖：<a href="wiring-monalisa-v171.svg">wiring-monalisa-v171.svg</a>　腳位表：<a href="pins.csv">pins.csv</a></p>
-<h2>已接腳位</h2>
+<p><img src="wiring-monalisa-v177-led-typec.svg" alt="蒙娜麗莎 v1.7.7 接線圖：螢幕、LED、Type-C 四線"></p>
+<p>靜態圖：<a href="wiring-monalisa-v177-led-typec.svg">wiring-monalisa-v177-led-typec.svg</a>　腳位表：<a href="pins.csv">pins.csv</a></p>
+<h2>螢幕（已接）</h2>
 <table>
 <thead><tr><th>零件腳</th><th>板子腳</th><th>麵包板孔</th><th>說明</th></tr></thead>
 <tbody>
 <tr><td>TFT GND</td><td>GND</td><td>左 H2 → 左 D50</td><td></td></tr>
-<tr><td>TFT VCC</td><td>3V3</td><td>左 I22 → 左 D51</td><td>不要接 5V</td></tr>
+<tr><td>TFT VCC</td><td>5Vin</td><td>左 I3 → 左 D51</td><td>接 5Vin</td></tr>
 <tr><td>TFT SCL</td><td>GPIO12</td><td>左 I6 → 左 D52</td><td>SPI 時脈</td></tr>
 <tr><td>TFT SDA</td><td>GPIO11</td><td>左 I7 → 左 D53</td><td>SPI 資料</td></tr>
-<tr><td>TFT RES</td><td>GPIO13</td><td>左 I5 → 左 D54</td><td></td></tr>
+<tr><td>TFT RST</td><td>GPIO13</td><td>左 I5 → 左 D54</td><td></td></tr>
 <tr><td>TFT DC</td><td>GPIO9</td><td>左 I9 → 左 D55</td><td></td></tr>
 <tr><td>TFT CS</td><td>GPIO10</td><td>左 I8 → 左 D56</td><td></td></tr>
-<tr><td>TFT BLK</td><td>3V3</td><td>左 I23 → 左 D57</td><td>背光常亮，無 GPIO</td></tr>
-<tr><td>RGB R／G／B</td><td>GPIO17／16／15</td><td>左 I14／I15／I16 各串 220Ω</td><td>共陰，− 接左 I2 → 左 E30</td></tr>
-<tr><td>DHT11 S／+／−</td><td>GPIO7／3V3／GND</td><td>左 I17、左 G22、右 D3（預定）</td><td>尚未接</td></tr>
+<tr><td>TFT BL</td><td>3V3</td><td>左 I23 → 左 D57</td><td>背光常亮，無 GPIO</td></tr>
+</tbody>
+</table>
+<h2>B-01 LED＋B-02 S8050（預定，待確認）</h2>
+<table>
+<thead><tr><th>線／零件腳</th><th>接到</th><th>麵包板孔</th></tr></thead>
+<tbody>
+<tr><td>LED 供電</td><td>5Vin</td><td>左 G3 → 左 E26 → 220Ω（B26→B30）→ LED A（左 A30）</td></tr>
+<tr><td>LED K</td><td>S8050 C</td><td>左 A31 ＝ 左 D31（同第 31 欄）</td></tr>
+<tr><td>S8050 E</td><td>GND</td><td>左 G2 → 左 E33（E 在左 D33）</td></tr>
+<tr><td>S8050 B</td><td>GPIO14</td><td>左 I4 → 左 E37 → 1kΩ（B37→B32）→ 左 D32</td></tr>
+</tbody>
+</table>
+<h2>USB Type-C 四線（預定，待確認）</h2>
+<table>
+<thead><tr><th>線（一般配色）</th><th>接到</th><th>麵包板孔</th></tr></thead>
+<tbody>
+<tr><td>紅 5V</td><td>5Vin</td><td>右 G42 → 左 F3</td></tr>
+<tr><td>黑 GND</td><td>GND</td><td>右 G45 → 右 D2</td></tr>
+<tr><td>綠 D+</td><td>GPIO20（待確認）</td><td>右 G43 → 右 D5</td></tr>
+<tr><td>白 D−</td><td>GPIO19（待確認）</td><td>右 G44 → 右 D4</td></tr>
 </tbody>
 </table>
 <p>模板不可改：上排＝左 J 第 2–23 欄，下排＝右 C 第 2–23 欄，USB 在第 2 欄端。</p>
 <h2>Wokwi</h2>
-<p><a href="diagram.json">diagram.json</a>（<a href="wokwi-sketch.ino">wokwi-sketch.ino</a>）：到 <a href="https://wokwi.com/projects/new/esp32-s3">wokwi.com 新專案</a> 把兩個檔案貼進去。Wokwi 沒有 DHT11／HW-478，分別用 DHT22 與共陰 RGB LED＋220Ω 代替。這個模擬檔尚未在 Wokwi 實際跑過。</p>
+<p><a href="diagram.json">diagram.json</a>（<a href="wokwi-sketch.ino">wokwi-sketch.ino</a>、自訂 NPN 晶片 <a href="npn.chip.json">npn.chip.json</a>／<a href="npn.chip.c">npn.chip.c</a>）：到 <a href="https://wokwi.com/projects/new/esp32-s3">wokwi.com 新專案</a> 貼進去。Wokwi 沒有 ST7789（用 ILI9341 代替）也沒有 Type-C（只畫線的孔位落點）。這個模擬檔尚未在 Wokwi 實際跑過。</p>
 <div class="tbd">
-  <b>待確認</b>
+  <b>待確認（不要當成定案）</b>
   <ul>
-    <li>DHT11 還沒接；右 I59–I61 若被 TFT 擋住，可整組移到右板其他空的 3 欄。</li>
-    <li>舊 PIR（GPIO4）、HW-485（GPIO14）、HW-494 觸摸實體是否還插著。韌體已停用；GPIO7 已改給 DHT11。舊圖 HW-485 四腳同欄會短路，不要照接。</li>
-    <li>兩個 USB-C 哪個是 CH343、哪個是原生 USB，上下位置還沒對過（不影響接線）。</li>
+    <li><b>LED GPIO</b>：GPIO14 只來自 BOM v0.3／LED 電路 r3.2；v1.7.7 韌體寫「GPIO14 不使用」，目前不會驅動 LED。</li>
+    <li><b>LED 電壓／電流</b>：5V 經 220Ω 估約 7–9 mA（Vf 3.0–3.4V），沒有電表量測；LED 極性、0402 預焊線待確認。</li>
+    <li><b>S8050 腳序</b>：圓面朝自己 C-B-E，依資料表推定；基極 1kΩ 在 3.3V 約 2.6 mA（估算）。</li>
+    <li><b>Type-C 線色</b>：紅 5V／黑 GND／綠 D+／白 D− 是一般配色，實際未經 Ian 確認。</li>
+    <li><b>Type-C 用途</b>：是否只供電、D+／D− 要不要接板子待確認（目前只找到 monalisa-typec-power「只供電、紅黑」的紀錄）。GPIO20／GPIO19 是 S3 原生 USB 腳，與板上原生 USB 口並聯。</li>
+    <li>LED、Type-C 是否已實際接上也待確認，所以用虛線。RGB、DHT11、舵機、PIR 這張圖不畫；新 S3 上是否還插著待確認。</li>
   </ul>
 </div>
-<p>來源：<code>monalisa-devtest-v171-lowpwr/monalisa_player/board_config.h</code>；TFT／RGB 孔位沿用 v0.5。</p>
+<p>來源：<code>monalisa-devtest-v177-wifi/monalisa_player/board_config.h</code>；BOM v0.3 B-01～B-04；LED 電路 r3.2；monalisa-typec-power。</p>
