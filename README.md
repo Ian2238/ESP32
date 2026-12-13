@@ -10,7 +10,7 @@
 
 目前包含的專案：
 
-- 蒙娜麗莎（TFT 播放器，v1.7.7：ST7789 螢幕、LED＋S8050、Type-C 四線；見 examples/monalisa/）
+- 蒙娜麗莎（TFT 播放器，v1.7.8：ST7789 螢幕、HW-478 RGB 共陰＋220Ω×3、Type-C 四線；見 examples/monalisa/）
 - s3-climate（溫濕度／土壤）
 - CAM + OLED
 - 魚缸控制盤 v0.1（2.4吋 UNO 觸控屏＋浮球液位）：3D `#aquarium-panel`；2D 圖／Wokwi／腳位表／韌體在 `examples/aquarium-panel/`
@@ -27,7 +27,7 @@ A static site for interactive ESP32 wiring diagrams: 3D board and breadboard, st
 
 Projects included:
 
-- Mona Lisa (TFT player)
+- Mona Lisa (TFT player, v1.7.8: ST7789 and HW-478 RGB, common cathode, 220Ω on R/G/B)
 - s3-climate (temperature / humidity / soil)
 - CAM + OLED
 - Aquarium control panel v0.1 (2.4" UNO touch TFT + float switch): 3D `#aquarium-panel`; 2D diagram / Wokwi / pin table / firmware in `examples/aquarium-panel/`
