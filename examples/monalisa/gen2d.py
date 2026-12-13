@@ -1,6 +1,10 @@
-# 蒙娜麗莎 v1.7.7 接線圖：螢幕已接；B-01 LED＋S8050、Type-C 四線為預定（虛線，待確認）。官方雙麵包板模板，不可改孔位。
-# SVG → cairosvg → PNG。執行：python3 gen2d.py（需 cairosvg 與 Noto Sans CJK TC 字型；倉庫只放 SVG）
-import cairosvg, os
+# 蒙娜麗莎 v1.7.8 接線圖：螢幕與 HW-478 RGB（共陰，各串 220Ω）已接；Type-C 四線為預定（虛線，待確認）。官方雙麵包板模板，不可改孔位。
+# 執行：python3 gen2d.py。一定寫出 SVG；有 cairosvg 才另存 PNG（倉庫只放 SVG）。
+import os
+try:
+    import cairosvg
+except ImportError:
+    cairosvg = None
 
 P = 15
 X0 = 95
@@ -11,8 +15,8 @@ def X(c):
 # 左板 J 排第 2→23 欄、右板 C 排第 2→23 欄（固定模板，不可改）
 TOP = ["GND", "5Vin", "14", "13", "12", "11", "10", "9", "46", "3", "8", "18", "17", "16", "15", "7", "6", "5", "4", "RST", "3V3", "3V3"]
 BOT = ["GND", "GND", "19", "20", "21", "47", "48", "45", "0", "35", "36", "37", "38", "39", "40", "41", "42", "2", "1", "RX", "TX", "GND"]
-# 本圖已接：GND、5Vin、GPIO13/12/11/10/9、3V3（欄 2,3,5,6,7,8,9,23）
-USED_TOP = {2, 3, 4, 5, 6, 7, 8, 9, 23}
+# 本圖已接：GND、5Vin、GPIO13/12/11/10/9、GPIO17/16/15、3V3（欄 2,3,5–9,14–16,23）
+USED_TOP = {2, 3, 5, 6, 7, 8, 9, 14, 15, 16, 23}
 
 Y = {}
 y = 150
@@ -55,10 +59,10 @@ s = []
 a = s.append
 a(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Noto Sans CJK TC, Noto Sans TC, Noto Sans CJK, sans-serif">')
 a(f'<rect width="{W}" height="{H}" fill="#ffffff"/>')
-a('<text x="20" y="32" font-size="22" font-weight="bold">蒙娜麗莎 v1.7.7 接線：螢幕＋B-01 LED（S8050 驅動）＋Type-C 四線</text>')
-a('<text x="20" y="56" font-size="14" fill="#333">新 S3（CH343 5CF8035586，MAC 98:C3:77:B5:C4:A4）跨兩塊長麵包板。RGB、DHT11、舵機、PIR 都不畫。孔位沿用固定模板（左 J 第 2–23 欄、右 C 第 2–23 欄）。</text>')
-a('<text x="20" y="78" font-size="14" fill="#c0392b" font-weight="bold">螢幕 GMT024-08-SPI8P＝ST7789 240×320、SPI 4 MHz：VCC→5Vin、BL→3V3。實線＝已接；虛線＝預定／尚未確認實際已接。</text>')
-a('<text x="20" y="100" font-size="13" fill="#555">⚠ 接線前先拔 USB。紅線只接 5Vin；LED、Type-C 的電壓／電流／線色／資料線用途仍待確認（見下方「待確認」）。</text>')
+a('<text x="20" y="32" font-size="22" font-weight="bold">蒙娜麗莎 v1.7.8 接線：螢幕＋HW-478 RGB（共陰）＋Type-C 四線</text>')
+a('<text x="20" y="56" font-size="14" fill="#333">新 S3（CH343 5CF8035586，MAC 98:C3:77:B5:C4:A4）跨兩塊長麵包板。DHT11、舵機、PIR 不畫。孔位沿用固定模板（左 J 第 2–23 欄、右 C 第 2–23 欄）。</text>')
+a('<text x="20" y="78" font-size="14" fill="#c0392b" font-weight="bold">螢幕 GMT024-08-SPI8P＝ST7789 240×320、SPI 4 MHz：VCC→5Vin、BL→3V3。HW-478：R17／G16／B15 各串 220Ω，共陰接 GND。實線＝已接；虛線＝預定。</text>')
+a('<text x="20" y="100" font-size="13" fill="#555">⚠ 接線前先拔 USB。RGB 用 GPIO 3.3V，不要接 5Vin。Type-C 的線色與資料線用途仍待確認（見下方「待確認」）。</text>')
 
 
 def board(b, y0, y1):
@@ -88,7 +92,7 @@ def board(b, y0, y1):
 board("L", LB[0], LB[1])
 board("R", RB0 - 10, RB1 + 8)
 a(f'<text x="{X0-45}" y="{LB[0]-6}" font-size="12" font-weight="bold" fill="#555">左麵包板（A 側電源軌保留；ESP32 上排插 J 排第 2–23 欄）</text>')
-a(f'<text x="{X0-45}" y="{RB1+26}" font-size="12" font-weight="bold" fill="#555">右麵包板（ESP32 下排插 C 排第 2–23 欄；LED 電路在左板 A–E 第 26–37 欄；Type-C 四線轉接在右板 I42–I45（預定））</text>')
+a(f'<text x="{X0-45}" y="{RB1+26}" font-size="12" font-weight="bold" fill="#555">右麵包板（ESP32 下排插 C 排第 2–23 欄；HW-478 在左板 C30–C33；Type-C 四線轉接在右板 I42–I45（預定））</text>')
 ey0 = Y["L", "J"] - 8
 ey1 = Y["R", "C"] + 8
 a(f'<rect x="{X(1)-9}" y="{ey0}" width="{X(23)-X(1)+18}" height="{ey1-ey0}" fill="#1b4f8a" opacity=".25" stroke="#1b4f8a" stroke-dasharray="5 3"/>')
@@ -187,35 +191,31 @@ jumper("L", 9, "I", "L", 55, "D", "#2980b9", nudge=12)     # DC  → GPIO9
 jumper("L", 8, "I", "L", 56, "D", "#e84393", nudge=-12)    # CS  → GPIO10
 jumper("L", 23, "I", "L", 57, "D", "#e67e22", nudge=16)    # BL  → 3V3
 
-# ---------- B-01 LED 電路（虛線＝預定／尚未確認實際已接）----------
-LEDC = "#ff5252"
-# 零件外框
-module("L", 30, 31, "A", "A", "", "#fff3d6", "#b7791f")          # LED A30 / K31
-module("L", 31, 33, "D", "D", "", "#e8e8e8", "#444444")          # S8050 圓面朝自己：C31 B32 E33
-for nm, c in (("A", 30), ("K", 31)):
-    a(f'<text x="{X(c)}" y="{Y["L","A"]+3.5}" font-size="9" font-weight="bold" fill="#7a4f00" text-anchor="middle">{nm}</text>')
-for nm, c in (("C", 31), ("B", 32), ("E", 33)):
-    a(f'<text x="{X(c)}" y="{Y["L","D"]+3.5}" font-size="9" font-weight="bold" fill="#222" text-anchor="middle">{nm}</text>')
-a(f'<text x="{X(31)+16}" y="{Y["L","A"]+4}" font-size="10.5" font-weight="bold" fill="#b7791f">B-01 暖白 LED　A30／K31</text>')
-a(f'<text x="{X(33)+16}" y="{Y["L","D"]+4}" font-size="10.5" font-weight="bold" fill="#444">B-02 S8050　C31／B32／E33（待確認）</text>')
+# ---------- HW-478 RGB 共陰（實線＝已接；孔位沿用 v1.7.1）----------
+module("L", 30, 33, "C", "C", "", "#fff3d6", "#b7791f")
+for nm, c in (("−", 30), ("R", 31), ("G", 32), ("B", 33)):
+    a(f'<text x="{X(c)}" y="{Y["L","C"]+3.5}" font-size="9" font-weight="bold" fill="#7a4f00" text-anchor="middle">{nm}</text>')
+a(f'<text x="{X(30)-10}" y="{Y["L","C"]+4}" font-size="10.5" font-weight="bold" fill="#b7791f" text-anchor="end">HW-478 RGB 共陰</text>')
 
 
 def resistor(c0, r, c1, label, col="#6d4c41"):
     x1, y1 = P_("L", c0, r)
     x2, y2 = P_("L", c1, r)
-    a(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{col}" stroke-width="2" stroke-dasharray="5 3"/>')
+    a(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{col}" stroke-width="2"/>')
     mx = (x1 + x2) / 2
-    a(f'<rect x="{mx-17}" y="{y1-6}" width="34" height="12" rx="3" fill="#f5e6c8" stroke="{col}" stroke-dasharray="3 2"/>')
+    a(f'<rect x="{mx-17}" y="{y1-6}" width="34" height="12" rx="3" fill="#f5e6c8" stroke="{col}"/>')
     a(f'<text x="{mx}" y="{y1+3.5}" font-size="9" font-weight="bold" text-anchor="middle" fill="#4e342e">{label}</text>')
     dot(x1, y1, "#8d6e63", 3.6)
     dot(x2, y2, "#8d6e63", 3.6)
 
 
-resistor(26, "B", 30, "220Ω")
-resistor(32, "B", 37, "1kΩ")
-jumper("L", 3, "G", "L", 26, "E", LEDC, nudge=22, dash=True)          # 5Vin → R220
-jumper("L", 2, "G", "L", 33, "E", "#111111", nudge=26, dash=True)     # GND → S8050 E
-jumper("L", 4, "I", "L", 37, "E", "#8d6e63", nudge=30, dash=True)     # GPIO14 → R1k
+resistor(34, "A", 31, "220Ω")   # GPIO17 側 → R
+resistor(35, "B", 32, "220Ω")   # GPIO16 側 → G
+resistor(36, "D", 33, "220Ω")   # GPIO15 側 → B
+jumper("L", 2, "I", "L", 30, "E", "#111111", nudge=18)          # GND → 共陰
+jumper("L", 14, "I", "L", 34, "E", "#e53935", nudge=22)         # GPIO17 → R 的 220Ω
+jumper("L", 15, "I", "L", 35, "E", "#2e7d32", nudge=26)         # GPIO16 → G 的 220Ω
+jumper("L", 16, "I", "L", 36, "E", "#1565c0", nudge=30)         # GPIO15 → B 的 220Ω
 
 # ---------- Type-C 四線（右板 I42–I45 轉接，預定）----------
 TC = {"5V": ("#d62728", 42), "D+": ("#2e9e4f", 43), "D−": ("#ffffff", 44), "GND": ("#111111", 45)}
@@ -258,11 +258,11 @@ rows = [
     ("#2980b9", "TFT DC", "GPIO9", "左 I9", "9", "左 I9 → 左 D55", False),
     ("#e84393", "TFT CS", "GPIO10", "左 I8", "8", "左 I8 → 左 D56", False),
     ("#e67e22", "TFT BL", "3V3", "左 I23", "23", "左 I23（3V3）→ 左 D57　背光常亮，無 GPIO", False),
-    ("grp", "B-01 LED ＋ B-02 S8050 ＋ B-03 220Ω ＋ B-04 1kΩ（預定，待確認）"),
-    (LEDC, "LED 供電", "5Vin", "左 G3", "3", "左 G3 → 左 E26 → 220Ω（B26→B30）→ LED A（左 A30）", True),
-    ("#b7791f", "LED K", "—", "左 A31", "31", "LED 陰極 左 A31 ＝ S8050 C（左 D31，同欄）", True),
-    ("#111111", "S8050 E", "GND", "左 G2", "2", "左 G2（GND）→ 左 E33（S8050 E 在 D33）", True),
-    ("#8d6e63", "S8050 B", "GPIO14", "左 I4", "4", "左 I4 → 左 E37 → 1kΩ（C37→C32）→ S8050 B（左 D32）", True),
+    ("grp", "HW-478 RGB 共陰 ＋ 220Ω×3（已接）"),
+    ("#e53935", "R", "GPIO17", "左 I14", "14", "左 I14 → 左 E34 → 220Ω（A34→A31）→ R（左 C31）", False),
+    ("#2e7d32", "G", "GPIO16", "左 I15", "15", "左 I15 → 左 E35 → 220Ω（B35→B32）→ G（左 C32）", False),
+    ("#1565c0", "B", "GPIO15", "左 I16", "16", "左 I16 → 左 E36 → 220Ω（D36→D33）→ B（左 C33）", False),
+    ("#111111", "− 共陰", "GND", "左 I2", "2", "左 I2（GND）→ 左 E30（− 在左 C30）", False),
     ("grp", "USB Type-C 四線（預定，線色／用途待確認）"),
     ("#d62728", "紅 5V", "5Vin", "右 G42", "3", "右 G42 → 左 F3（5Vin，左第 3 欄 F–J 同欄）", True),
     ("#111111", "黑 GND", "GND", "右 G45", "2", "右 G45 → 右 D2（GND，右第 2 欄）", True),
@@ -293,21 +293,17 @@ for r in rows:
         x += w
     yrow += 20
     n += 1
-a(f'<text x="34" y="{yrow+14}" font-size="11" fill="#555">A–E 同欄相通、F–J 同欄相通、中間槽不相通。RGB／DHT11／舵機／PIR 不畫。麵包板模板不可改（左 J2–23／右 C2–23）。</text>')
+a(f'<text x="34" y="{yrow+14}" font-size="11" fill="#555">A–E 同欄相通、F–J 同欄相通、中間槽不相通。DHT11／舵機／PIR 不畫。麵包板模板不可改（左 J2–23／右 C2–23）。</text>')
 
 # ---------- 待確認／注意 ----------
 a(f'<rect x="850" y="{ly}" width="470" height="520" rx="8" fill="#fff8e8" stroke="#e67e22"/>')
-a(f'<text x="866" y="{ly+24}" font-size="14" font-weight="bold" fill="#c0392b">待確認（不要當成定案）</text>')
+a(f'<text x="866" y="{ly+24}" font-size="14" font-weight="bold" fill="#c0392b">注意（Type-C 仍待確認）</text>')
 notes = [
-    ("LED", "GPIO14 與電阻值來自 BOM v0.3／LED 電路 r3.2 文件；"),
-    ("", "韌體 v1.7.7 沒有驅動 GPIO14（board_config.h 寫「GPIO14 不使用」）；"),
-    ("", "韌體 v1.7.7 的燈是 RGB（GPIO17/16/15），實體已拔。→ 待確認"),
-    ("LED", "電壓／電流：LED 標 DC3V、未標額定電流。5V－220Ω 估約 9 mA"),
-    ("", "（Vf 3.0V 時；Vf 3.4V 約 7 mA）。無電表量測 → 待確認，電阻不要再降。"),
-    ("LED", "LED 極性（A／K）要實測；0402 預焊線是否漆包線待確認。"),
-    ("S8050", "腳序待確認：圖按「圓面朝自己 左→右 C、B、E」畫；"),
-    ("", "賣家規格書（平面朝自己 E、B、C）為準，裝反整條電路不工作。"),
-    ("S8050", "基極 1kΩ：3.3V 時 Ib 約 2.6 mA（估算），夠推約 9 mA。"),
+    ("RGB", "Ian 2026-12-13 確認：HW-478 四腳共陰。"),
+    ("", "R＝17、G＝16、B＝15，各串一顆 220Ω，共陰接 GND。"),
+    ("", "GPIO 是 3.3V。電阻留著，不要改接到 5Vin。"),
+    ("RGB", "孔位沿用 v1.7.1 圖：左 C30–C33 為 −、R、G、B。"),
+    ("", "零件：HW-478 一顆、220Ω 三顆。"),
     ("Type-C", "11/21 起的對話紀錄無法在本次工作階段讀取。目前只找到"),
     ("", "monalisa-typec-power：紅黑「只供電、不接資料線」。"),
     ("", "綠 D+／白 D− 要不要接、接哪裡 → 待確認。"),
@@ -316,7 +312,7 @@ notes = [
     ("Type-C", "線色：紅5V／黑GND／綠D+／白D− 是一般配色，實際線色"),
     ("", "未經 Ian 確認，插上去前先用三用電表量。"),
     ("Type-C", "不要同時插板子 USB 和這條電源線（backfeed）。"),
-    ("共通", "LED／Type-C 是否已實際接上也待確認（故用虛線）。"),
+    ("共通", "Type-C 是否已實際接上也待確認（故用虛線）。"),
 ]
 yy = ly + 50
 for k, t in notes:
@@ -326,17 +322,21 @@ for k, t in notes:
     else:
         a(f'<text x="866" y="{yy}" font-size="11.5" fill="#333">　　{t}</text>')
     yy += 22
-a(f'<text x="866" y="{ly+500}" font-size="10.5" fill="#666">來源：v1.7.7 board_config.h；BOM v0.3；LED 電路 r3.2；typec-power。</text>')
+a(f'<text x="866" y="{ly+500}" font-size="10.5" fill="#666">來源：v1.7.7 board_config.h；Ian 2026-12-13 實機；v1.7.1 孔位；typec-power。</text>')
 
 a("</svg>")
 svg = "\n".join(s)
 
-out_png = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wiring-monalisa-v177-led-typec.png")
-out_svg = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wiring-monalisa-v177-led-typec.svg")
+out_png = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wiring-monalisa-v178-rgb-typec.png")
+out_svg = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wiring-monalisa-v178-rgb-typec.svg")
 open(out_svg, "w", encoding="utf-8").write(svg)
-cairosvg.svg2png(url=out_svg, write_to=out_png, output_width=2680, output_height=int(H * 2680 / W))
 print("W", W, "H", H)
-print("wrote", out_png, os.path.getsize(out_png))
+print("wrote", out_svg, os.path.getsize(out_svg))
+if cairosvg:
+    cairosvg.svg2png(url=out_svg, write_to=out_png, output_width=2680, output_height=int(H * 2680 / W))
+    print("wrote", out_png, os.path.getsize(out_png))
+else:
+    print("cairosvg not installed; SVG only")
 assert TOP[0] == "GND" and TOP[1] == "5Vin" and TOP[2] == "14" and TOP[4] == "12"
 assert BOT[0] == "GND" and BOT[2] == "19" and BOT[3] == "20"
 print("label lists ok")

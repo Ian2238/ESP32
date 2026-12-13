@@ -1,6 +1,6 @@
 {
  "version": 1,
- "author": "Ian / 蒙娜麗莎 v1.7.7 目前接線",
+ "author": "Ian / 蒙娜麗莎 v1.7.8 目前接線",
  "editor": "wokwi",
  "parts": [
   {
@@ -33,39 +33,34 @@
    "attrs": {}
   },
   {
-   "type": "wokwi-led",
-   "id": "led1",
-   "top": -60,
-   "left": 300,
+   "type": "wokwi-rgb-led",
+   "id": "rgb1",
+   "top": -50,
+   "left": 360,
    "attrs": {
-    "color": "orange",
-    "label": "B-01"
+    "common": "cathode"
    }
   },
   {
    "type": "wokwi-resistor",
-   "id": "r220",
-   "top": 20,
-   "left": 200,
-   "attrs": {
-    "value": "220"
-   }
+   "id": "rR",
+   "top": -90,
+   "left": 400,
+   "attrs": { "value": "220" }
   },
   {
    "type": "wokwi-resistor",
-   "id": "r1k",
-   "top": 50,
-   "left": 330,
-   "attrs": {
-    "value": "1000"
-   }
+   "id": "rG",
+   "top": -70,
+   "left": 430,
+   "attrs": { "value": "220" }
   },
   {
-   "type": "chip-npn",
-   "id": "q1",
-   "top": 90,
-   "left": 330,
-   "attrs": {}
+   "type": "wokwi-resistor",
+   "id": "rB",
+   "top": -50,
+   "left": 460,
+   "attrs": { "value": "220" }
   },
   {
    "type": "wokwi-text",
@@ -73,7 +68,7 @@
    "top": 560,
    "left": 20,
    "attrs": {
-    "text": "蒙娜麗莎 v1.7.7（ST7789 螢幕已接；LED＋S8050、Type-C 四線為預定，待確認）\nTFT VCC→5Vin、BL→3V3；GPIO14→1kΩ→S8050 B（待確認）\nType-C：Wokwi 沒有此零件，只畫四條線落點：紅 右G42→左F3、黑 右G45→右D2、綠 右G43→右D5(GPIO20)、白 右G44→右D4(GPIO19)\n線色是一般配色、D+/D- 用途待確認；Wokwi 腳名 GND.x 對應孔位未跑過\n實體孔位以 wiring-monalisa-v177-led-typec.svg 為準；模板：上排＝左J2–23、下排＝右C2–23"
+    "text": "蒙娜麗莎 v1.7.8（ST7789 與 HW-478 RGB 共陰已接；Type-C 四線為預定，待確認）\nTFT VCC→5Vin、BL→3V3。RGB：R=GPIO17、G=GPIO16、B=GPIO15，各串 220Ω，共陰接 GND\nType-C：Wokwi 沒有此零件，只畫四條線落點：紅 右G42→左F3、黑 右G45→右D2、綠 右G43→右D5(GPIO20)、白 右G44→右D4(GPIO19)\n線色是一般配色、D+/D- 用途待確認；Wokwi 腳名 GND.x 對應孔位未跑過\n實體孔位以 wiring-monalisa-v178-rgb-typec.svg 為準；模板：上排＝左J2–23、下排＝右C2–23"
    }
   }
  ],
@@ -103,9 +98,21 @@
    []
   ],
   [
-   "esp:14",
-   "bbL:4b.j",
-   "orange",
+   "esp:17",
+   "bbL:14b.j",
+   "red",
+   []
+  ],
+  [
+   "esp:16",
+   "bbL:15b.j",
+   "green",
+   []
+  ],
+  [
+   "esp:15",
+   "bbL:16b.j",
+   "blue",
    []
   ],
   [
@@ -271,75 +278,87 @@
    []
   ],
   [
-   "bbL:3b.g",
-   "bbL:26t.e",
+   "bbL:2b.i",
+   "bbL:30t.e",
+   "black",
+   []
+  ],
+  [
+   "rgb1:COM",
+   "bbL:30t.c",
+   "black",
+   []
+  ],
+  [
+   "bbL:14b.i",
+   "bbL:34t.e",
    "red",
    []
   ],
   [
-   "r220:1",
-   "bbL:26t.b",
-   "gray",
+   "rR:1",
+   "bbL:34t.a",
+   "red",
    []
   ],
   [
-   "r220:2",
-   "bbL:30t.b",
-   "gray",
+   "rR:2",
+   "bbL:31t.a",
+   "red",
    []
   ],
   [
-   "led1:A",
-   "bbL:30t.c",
-   "orange",
-   []
-  ],
-  [
-   "led1:C",
+   "rgb1:R",
    "bbL:31t.c",
-   "brown",
+   "red",
    []
   ],
   [
-   "q1:C",
-   "bbL:31t.d",
-   "brown",
+   "bbL:15b.i",
+   "bbL:35t.e",
+   "green",
    []
   ],
   [
-   "q1:B",
-   "bbL:32t.d",
-   "gray",
+   "rG:1",
+   "bbL:35t.b",
+   "green",
    []
   ],
   [
-   "q1:E",
-   "bbL:33t.d",
-   "black",
-   []
-  ],
-  [
-   "bbL:2b.g",
-   "bbL:33t.e",
-   "black",
-   []
-  ],
-  [
-   "r1k:1",
+   "rG:2",
    "bbL:32t.b",
-   "gray",
+   "green",
    []
   ],
   [
-   "r1k:2",
-   "bbL:37t.b",
-   "gray",
+   "rgb1:G",
+   "bbL:32t.c",
+   "green",
    []
   ],
   [
-   "bbL:4b.i",
-   "bbL:37t.e",
-   "orange",
+   "bbL:16b.i",
+   "bbL:36t.e",
+   "blue",
+   []
+  ],
+  [
+   "rB:1",
+   "bbL:36t.d",
+   "blue",
+   []
+  ],
+  [
+   "rB:2",
+   "bbL:33t.d",
+   "blue",
+   []
+  ],
+  [
+   "rgb1:B",
+   "bbL:33t.c",
+   "blue",
    []
   ],
   [
@@ -368,5 +387,5 @@
   ]
  ],
  "dependencies": {},
- "notes": "v1.7.7：新 S3（CH343 5CF8035586，MAC 98:C3:77:B5:C4:A4）。GMT024-08-SPI8P（ST7789 240×320，SPI 4 MHz）已接，Wokwi 沒有 ST7789 模組，用 wokwi-ili9341 代替（腳位相同）：VCC→5Vin、BL→3V3、SCL=12、SDA=11、RST=13、DC=9、CS=10。預定（待確認）：B-01 LED＋B-02 S8050（chip-npn 自訂晶片，需 npn.chip.json／npn.chip.c）、220Ω 5Vin→LED、1kΩ GPIO14→B；Type-C 四線（紅5V、黑GND、綠D+、白D−，一般配色）。尚未在 Wokwi 實際跑過。麵包板模板不可改。"
+ "notes": "v1.7.8：新 S3（CH343 5CF8035586，MAC 98:C3:77:B5:C4:A4）。GMT024-08-SPI8P（ST7789 240×320，SPI 4 MHz）已接，Wokwi 沒有 ST7789 模組，用 wokwi-ili9341 代替（腳位相同）：VCC→5Vin、BL→3V3、SCL=12、SDA=11、RST=13、DC=9、CS=10。HW-478 共陰已接（wokwi-rgb-led common=cathode）：R=GPIO17、G=GPIO16、B=GPIO15，各串 220Ω，COM 接 GND。Type-C 四線仍為預定（紅5V、黑GND、綠D+、白D−，一般配色）。尚未在 Wokwi 實際跑過。麵包板模板不可改。"
 }

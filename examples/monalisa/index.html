@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>蒙娜麗莎 v1.7.7 接線</title>
+<title>蒙娜麗莎 v1.7.8 接線</title>
 <style>
   body{font:16px/1.5 system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222}
   h1{font-size:1.4rem;margin:0 0 8px}
@@ -14,18 +14,18 @@
   a{color:#1a5276}
   code{background:#f4f4f4;padding:1px 4px;border-radius:3px}
 </style>
-<h1>蒙娜麗莎 v1.7.7 目前接線</h1>
-<p>新 S3（一般 44 腳 ESP32-S3，CH343 序號 5CF8035586，MAC 98:C3:77:B5:C4:A4）＋ GMT024-08-SPI8P 螢幕（ST7789 240×320，SPI 4 MHz）。互動 3D 圖在 <a href="../../index.html#monalisa">GitHub Pages #monalisa</a>。</p>
+<h1>蒙娜麗莎 v1.7.8 目前接線</h1>
+<p>新 S3（一般 44 腳 ESP32-S3，CH343 序號 5CF8035586，MAC 98:C3:77:B5:C4:A4）＋ GMT024-08-SPI8P 螢幕（ST7789 240×320，SPI 4 MHz）＋ HW-478 RGB。互動 3D 圖在 <a href="../../index.html#monalisa">GitHub Pages #monalisa</a>。</p>
 <div class="warn">
   <b>重點</b>
   <ul>
     <li>螢幕 <b>VCC 接 5Vin、BL 接 3V3</b>（兩條不同）。SCL＝12、SDA＝11、RST＝13、DC＝9、CS＝10。</li>
-    <li>實線＝已接；<b>虛線＝預定、尚未確認實際已接</b>（B-01 LED＋S8050、Type-C 四線）。</li>
-    <li>接線前先拔 USB；Type-C 的 5V 不要和板子 USB 同時插。</li>
+    <li>燈是 <b>HW-478 四腳共陰</b>：R＝GPIO17、G＝GPIO16、B＝GPIO15，各串 220Ω，共陰接 GND。實線＝已接。</li>
+    <li><b>虛線＝預定</b>（Type-C 四線）。接線前先拔 USB；Type-C 的 5V 不要和板子 USB 同時插。</li>
   </ul>
 </div>
-<p><img src="wiring-monalisa-v177-led-typec.svg" alt="蒙娜麗莎 v1.7.7 接線圖：螢幕、LED、Type-C 四線"></p>
-<p>靜態圖：<a href="wiring-monalisa-v177-led-typec.svg">wiring-monalisa-v177-led-typec.svg</a>　腳位表：<a href="pins.csv">pins.csv</a></p>
+<p><img src="wiring-monalisa-v178-rgb-typec.svg" alt="蒙娜麗莎 v1.7.8 接線圖：螢幕、HW-478 RGB、Type-C 四線"></p>
+<p>靜態圖：<a href="wiring-monalisa-v178-rgb-typec.svg">wiring-monalisa-v178-rgb-typec.svg</a>　腳位表：<a href="pins.csv">pins.csv</a></p>
 <h2>螢幕（已接）</h2>
 <table>
 <thead><tr><th>零件腳</th><th>板子腳</th><th>麵包板孔</th><th>說明</th></tr></thead>
@@ -40,14 +40,15 @@
 <tr><td>TFT BL</td><td>3V3</td><td>左 I23 → 左 D57</td><td>背光常亮，無 GPIO</td></tr>
 </tbody>
 </table>
-<h2>B-01 LED＋B-02 S8050（預定，待確認）</h2>
+<h2>HW-478 RGB 共陰＋220Ω×3（已接）</h2>
+<p>零件：HW-478 一顆、220Ω 三顆（R／G／B 各一）。左到右插 C30–C33：−、R、G、B。</p>
 <table>
 <thead><tr><th>線／零件腳</th><th>接到</th><th>麵包板孔</th></tr></thead>
 <tbody>
-<tr><td>LED 供電</td><td>5Vin</td><td>左 G3 → 左 E26 → 220Ω（B26→B30）→ LED A（左 A30）</td></tr>
-<tr><td>LED K</td><td>S8050 C</td><td>左 A31 ＝ 左 D31（同第 31 欄）</td></tr>
-<tr><td>S8050 E</td><td>GND</td><td>左 G2 → 左 E33（E 在左 D33）</td></tr>
-<tr><td>S8050 B</td><td>GPIO14</td><td>左 I4 → 左 E37 → 1kΩ（B37→B32）→ 左 D32</td></tr>
+<tr><td>R</td><td>GPIO17</td><td>左 I14 → 左 E34 → 220Ω（A34→A31）→ R（左 C31）</td></tr>
+<tr><td>G</td><td>GPIO16</td><td>左 I15 → 左 E35 → 220Ω（B35→B32）→ G（左 C32）</td></tr>
+<tr><td>B</td><td>GPIO15</td><td>左 I16 → 左 E36 → 220Ω（D36→D33）→ B（左 C33）</td></tr>
+<tr><td>− 共陰</td><td>GND</td><td>左 I2 → 左 E30（− 在左 C30）</td></tr>
 </tbody>
 </table>
 <h2>USB Type-C 四線（預定，待確認）</h2>
@@ -62,16 +63,13 @@
 </table>
 <p>模板不可改：上排＝左 J 第 2–23 欄，下排＝右 C 第 2–23 欄，USB 在第 2 欄端。</p>
 <h2>Wokwi</h2>
-<p><a href="diagram.json">diagram.json</a>（<a href="wokwi-sketch.ino">wokwi-sketch.ino</a>、自訂 NPN 晶片 <a href="npn.chip.json">npn.chip.json</a>／<a href="npn.chip.c">npn.chip.c</a>）：到 <a href="https://wokwi.com/projects/new/esp32-s3">wokwi.com 新專案</a> 貼進去。Wokwi 沒有 ST7789（用 ILI9341 代替）也沒有 Type-C（只畫線的孔位落點）。這個模擬檔尚未在 Wokwi 實際跑過。</p>
+<p><a href="diagram.json">diagram.json</a>（<a href="wokwi-sketch.ino">wokwi-sketch.ino</a>）：到 <a href="https://wokwi.com/projects/new/esp32-s3">wokwi.com 新專案</a> 貼進去。Wokwi 沒有 ST7789（用 ILI9341 代替）也沒有 Type-C（只畫線的孔位落點）。RGB 用 <code>wokwi-rgb-led</code>（<code>common: cathode</code>），R／G／B 各一顆 220Ω。這個模擬檔尚未在 Wokwi 實際跑過。</p>
 <div class="tbd">
   <b>待確認（不要當成定案）</b>
   <ul>
-    <li><b>LED GPIO</b>：GPIO14 只來自 BOM v0.3／LED 電路 r3.2；v1.7.7 韌體寫「GPIO14 不使用」，目前不會驅動 LED。</li>
-    <li><b>LED 電壓／電流</b>：5V 經 220Ω 估約 7–9 mA（Vf 3.0–3.4V），沒有電表量測；LED 極性、0402 預焊線待確認。</li>
-    <li><b>S8050 腳序</b>：圓面朝自己 C-B-E，依資料表推定；基極 1kΩ 在 3.3V 約 2.6 mA（估算）。</li>
     <li><b>Type-C 線色</b>：紅 5V／黑 GND／綠 D+／白 D− 是一般配色，實際未經 Ian 確認。</li>
     <li><b>Type-C 用途</b>：是否只供電、D+／D− 要不要接板子待確認（目前只找到 monalisa-typec-power「只供電、紅黑」的紀錄）。GPIO20／GPIO19 是 S3 原生 USB 腳，與板上原生 USB 口並聯。</li>
-    <li>LED、Type-C 是否已實際接上也待確認，所以用虛線。RGB、DHT11、舵機、PIR 這張圖不畫；新 S3 上是否還插著待確認。</li>
+    <li>Type-C 是否已實際接上也待確認，所以用虛線。DHT11、舵機、PIR 這張圖不畫。</li>
   </ul>
 </div>
-<p>來源：<code>monalisa-devtest-v177-wifi/monalisa_player/board_config.h</code>；BOM v0.3 B-01～B-04；LED 電路 r3.2；monalisa-typec-power。</p>
+<p>來源：<code>monalisa-devtest-v177-wifi/monalisa_player/board_config.h</code>；Ian 2026-12-13 確認 HW-478 共陰（R／G／B 各 220Ω，GPIO17／16／15）；孔位沿用 v1.7.1 圖；monalisa-typec-power。</p>
