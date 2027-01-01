@@ -1,0 +1,12 @@
+零件腳,ESP32-CAM,說明
+OLED GND,GND,共地
+OLED VDD,3V3,只接 3V3
+OLED SCK,IO14,SPI 時脈
+OLED SDA,IO15,SPI MOSI
+OLED RES,IO12,重置
+OLED DC,IO2,資料／指令
+OLED CS,GND,一直選取
+濕度計 VCC,3V3,不要接 5V
+濕度計 GND,GND,共地
+濕度計 DO,IO13,數位門檻，INPUT
+濕度計 AO,不接,排針沒有 ADC1；ADC2 在 Wi-Fi 開啟時不能用

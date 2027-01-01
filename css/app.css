@@ -54,6 +54,8 @@ li.on .sn{background:var(--acc);color:#fff}.st{flex:1}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:520px}th{text-align:left;color:var(--mute);font-weight:600;border-bottom:1px solid var(--line);padding:6px 5px;white-space:nowrap}
 td{border-bottom:1px solid #f0e6d6;padding:6px 5px;vertical-align:top}td small{display:block;color:var(--mute)}tr[data-w]{cursor:pointer}tr[data-w]:hover{background:#fff}
 .box{border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.6}.box ul{margin:4px 0 0;padding-left:18px}
+details.notes{border:1px solid #ffcfa8;background:#fff8f1;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:13px;line-height:1.6}
+details.notes summary{cursor:pointer;font-weight:700}details.notes ul{margin:6px 0 0;padding-left:18px}
 .box.warnb{background:#fff1e6;border:1px solid #ffcfa8}.box.tbd{background:#fff8d6;border:1px solid #f1d77a}.box.ok{background:#eaf7ee;border:1px solid #b6e2c3}.box.bad{background:#fee;border:1px solid #f99}
 .codebar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}.codebar button{padding:5px 10px;font-size:12px;margin-left:4px}
 pre{margin:0 0 12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:auto;white-space:pre}

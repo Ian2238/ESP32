@@ -96,5 +96,41 @@ WD.BOARDS = {
       'VP': 'GPIO36，只能輸入，ADC1。', 'VN': 'GPIO39，只能輸入，ADC1。',
       'RX': 'UART0 RX（GPIO3），序列 log 用。', 'TX': 'UART0 TX（GPIO1），序列 log 用。'
     }
+  },
+  // AI-Thinker ESP32-CAM：鏡頭朝上時左排、右排各 8 腳。3D 圖把左排轉成上排、右排轉成下排（左到右＝實板由上到下）。
+  esp32cam: {
+    name: 'AI-Thinker ESP32-CAM（ESP32-S、OV5640）',
+    short: 'ESP32-CAM',
+    color: '#1a1a1a',
+    top:    ['5V', 'GND', 'IO12', 'IO13', 'IO15', 'IO14', 'IO2', 'IO4'],
+    bottom: ['3V3', 'IO16', 'IO0', 'GND', 'VCC', 'U0R', 'U0T', 'GND'],
+    pcb: { before: 1.0, after: 2.4, margin: 0.5 },
+    features: ['module', 'camera'],
+    chip: ['ESP32-S', 'ESP32-CAM'],
+    moduleTitle: 'ESP32-S 模組',
+    moduleLines: ['Wi‑Fi＋藍牙', 'ESP32-CAM，IO16 接 PSRAM'],
+    camName: 'OV5640 鏡頭',
+    camNote: '相機腳在板內，不在這兩排排針上。',
+    camShift: 0.85,
+    orientNote: '鏡頭朝上時：左排轉成上排、右排轉成下排，左到右＝實板由上到下。',
+    pinHint: '鏡頭朝上。上排＝左排（由上到下），下排＝右排（由上到下）。有顏色＝這次有接。滑鼠移到 3D 板子的腳上也看得到說明。',
+    usbNote: '這塊板沒有 USB，用 USB-TTL 從 5V 供電，U0R／U0T 燒錄。',
+    sources: '腳序：AI-Thinker ESP32-CAM 絲印（左 5V GND IO12 IO13 IO15 IO14 IO2 IO4；右 3V3 IO16 IO0 GND VCC U0R U0T GND）。',
+    pinNotes: {
+      '5V': '5V 電源輸入。這次由 USB-TTL 供電。3.3V 模組不要接這裡。',
+      '3V3': '3.3V 輸出。OLED VDD 與濕度計 VCC 都接這裡。',
+      'GND': '接地。',
+      'VCC': '電源腳，這次不接模組。',
+      'IO0': 'Strap／燒錄腳，也是相機 XCLK。留給燒錄，不要接模組。',
+      'U0R': 'UART0 RX（GPIO3），燒錄與序列 log 用，不要接模組。',
+      'U0T': 'UART0 TX（GPIO1），燒錄與序列 log 用，不要接模組。',
+      'IO4': '板載閃光燈。也是 SD 卡 DATA1。這次空著。',
+      'IO16': '這塊板的 PSRAM，不要用。',
+      'IO2': 'Strap 腳，也是 SD 卡。這次只當 OLED DC 輸入，開機時安全。',
+      'IO12': 'Strap 腳（Flash 電壓），也是 SD 卡。這次只當 OLED RES 輸入。開機時被拉高會開不了機。',
+      'IO13': 'SD 卡 DATA3。這次接濕度計 DO。',
+      'IO14': 'SD 卡 CLK。這次接 OLED SCK。',
+      'IO15': 'Strap 腳，也是 SD 卡 CMD。這次只當 OLED SDA（MOSI）輸入，開機時安全。'
+    }
   }
 };

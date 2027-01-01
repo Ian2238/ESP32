@@ -29,6 +29,9 @@ const shots=[
   ['desktop-aquarium-panel-all',{width:1440,height:900},'#aquarium-panel'],
   ['desktop-aquarium-panel-step16',{width:1440,height:900},'#aquarium-panel/16'],
   ['phone-aquarium-panel-all',{width:390,height:844,mobile:true},'#aquarium-panel'],
+  ['desktop-esp32cam-soil-all',{width:1440,height:900},'#esp32cam-soil'],
+  ['desktop-esp32cam-soil-step8',{width:1440,height:900},'#esp32cam-soil/8'],
+  ['phone-esp32cam-soil-all',{width:390,height:844,mobile:true},'#esp32cam-soil'],
 ];
 const only=process.argv[2];
 (async()=>{
