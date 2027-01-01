@@ -14,6 +14,7 @@
 - s3-climate（溫濕度／土壤）
 - CAM + OLED
 - 魚缸控制盤 v0.1（2.4吋 UNO 觸控屏＋浮球液位）：3D `#aquarium-panel`；2D 圖／Wokwi／腳位表／韌體在 `examples/aquarium-panel/`
+- ESP32-CAM＋OLED＋濕度計：3D `#esp32cam-soil`；腳位表／程式在 `examples/esp32cam-soil/`
 
 本機預覽：用瀏覽器打開 `index.html`，或在此目錄開一個靜態伺服器。
 
@@ -31,6 +32,7 @@ Projects included:
 - s3-climate (temperature / humidity / soil)
 - CAM + OLED
 - Aquarium control panel v0.1 (2.4" UNO touch TFT + float switch): 3D `#aquarium-panel`; 2D diagram / Wokwi / pin table / firmware in `examples/aquarium-panel/`
+- ESP32-CAM + OLED + moisture sensor: 3D `#esp32cam-soil`; pin table / sketch in `examples/esp32cam-soil/`
 
 To preview locally, open `index.html` in a browser or serve this folder with a static file server.
 

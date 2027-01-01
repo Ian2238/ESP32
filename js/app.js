@@ -191,7 +191,7 @@ function buildBoard() {
   const W = x1 - x0, D = z1 - z0, Y = 0.86, T = 0.16;
   const pcbMat = std(B.color, { roughness: 0.55 });
   const pcb = box(W, T, D, pcbMat); pcb.position.set((x0 + x1) / 2, Y + T / 2, (z0 + z1) / 2); g.add(pcb);
-  pcb.userData = { tip: () => ({ t: B.name, l: [`上排 ${B.top.length} 腳、下排 ${B.bottom.length} 腳（USB 在左）`, B.sources] }) }; hoverables.push(pcb);
+  pcb.userData = { tip: () => ({ t: B.name, l: [`上排 ${B.top.length} 腳、下排 ${B.bottom.length} 腳${B.orientNote ? '。' + B.orientNote : '（USB 在左）'}`, B.sources] }) }; hoverables.push(pcb);
   // 絲印
   const ppu = 150;
   const tex = canvasTex(Math.round(W * ppu), Math.round(D * ppu), (c, w, h) => {
@@ -234,8 +234,8 @@ function buildBoard() {
   // 模組（金屬蓋＋天線）
   const f = B.features, zc = (z0 + z1) / 2;
   if (f.includes('module')) {
-    const ml = 1.8, mw = Math.min(1.8, D - 0.5);
-    const mx1 = x1 - 0.05, mx0 = mx1 - 2.55;
+    const ml = Math.min(1.8, Math.max(1.05, W - 1.15)), mw = Math.min(1.8, D - 0.5);
+    const mx1 = x1 - 0.05, mx0 = Math.max(x0 + 0.08, mx1 - Math.min(2.55, W - 0.2));
     const base = box(mx1 - mx0, 0.08, mw, std('#20262e')); base.position.set((mx0 + mx1) / 2, Y + T + 0.04, zc); g.add(base);
     const shield = box(ml, 0.3, mw - 0.12, std('#c9ccd1', { metalness: 0.85, roughness: 0.32 })); shield.position.set(mx0 + 0.06 + ml / 2, Y + T + 0.23, zc); g.add(shield);
     const stex = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#c9ccd1'; c.fillRect(0, 0, w, h); c.fillStyle = '#5b6068'; c.font = `bold 34px ${FONT}`; c.textAlign = 'center'; c.save(); c.translate(w / 2, h / 2); c.rotate(-Math.PI / 2); c.fillText((B.chip || ['ESP32-S3'])[0], 0, -10); c.font = `24px ${FONT}`; c.fillText((B.chip || ['', 'N16R8'])[1], 0, 26); c.restore(); });
@@ -248,14 +248,16 @@ function buildBoard() {
     objs.anchors.module = V(shield.position.x, Y + T + 0.4, zc);
     objs.anchors.antenna = V(ant.position.x, Y + T + 0.1, zc);
   }
-  const usbMat = std('#b9bdc4', { metalness: 0.9, roughness: 0.28 });
-  const usbs = f.includes('usb2') ? [zc - 0.42, zc + 0.42] : [zc];
-  usbs.forEach((z, i) => {
-    const u = box(0.72, 0.3, 0.9 * P * 3.6 / 3.6, usbMat); u.geometry = new THREE.BoxGeometry(0.72, 0.28, 0.88); u.position.set(x0 + 0.3, Y + T + 0.14, z); g.add(u);
-    const hole = box(0.02, 0.12, 0.62, std('#111')); hole.position.set(x0 - 0.06, Y + T + 0.14, z); g.add(hole);
-    u.userData = { tip: () => ({ t: usbs.length > 1 ? `USB-C（${i === 0 ? '上' : '下'}）` : 'USB-C', l: [B.usbNote, '接線前先拔掉 USB！'] }) }; hoverables.push(u);
-  });
-  objs.anchors.usb = V(x0 + 0.2, Y + T + 0.3, usbs[0]);
+  if (f.includes('usb1') || f.includes('usb2')) {
+    const usbMat = std('#b9bdc4', { metalness: 0.9, roughness: 0.28 });
+    const usbs = f.includes('usb2') ? [zc - 0.42, zc + 0.42] : [zc];
+    usbs.forEach((z, i) => {
+      const u = box(0.72, 0.3, 0.9 * P * 3.6 / 3.6, usbMat); u.geometry = new THREE.BoxGeometry(0.72, 0.28, 0.88); u.position.set(x0 + 0.3, Y + T + 0.14, z); g.add(u);
+      const hole = box(0.02, 0.12, 0.62, std('#111')); hole.position.set(x0 - 0.06, Y + T + 0.14, z); g.add(hole);
+      u.userData = { tip: () => ({ t: usbs.length > 1 ? `USB-C（${i === 0 ? '上' : '下'}）` : 'USB-C', l: [B.usbNote, '接線前先拔掉 USB！'] }) }; hoverables.push(u);
+    });
+    objs.anchors.usb = V(x0 + 0.2, Y + T + 0.3, usbs[0]);
+  }
   if (f.includes('buttons')) {
     [['BOOT', zT + 0.32], ['RST', zB - 0.32]].forEach(([nm, z]) => {
       const b = box(0.32, 0.12, 0.32, std('#e8e8e8', { metalness: 0.5 })); b.position.set(x0 + 1.05, Y + T + 0.06, z); g.add(b);
@@ -264,12 +266,13 @@ function buildBoard() {
     });
   }
   if (f.includes('camera')) {
-    const cx = (xA + xB) / 2 + 0.2;
+    const cx = (xA + xB) / 2 + (B.camShift != null ? B.camShift : 0.2);
     const cb = box(0.85, 0.22, 0.85, std('#111')); cb.position.set(cx, Y + T + 0.18, zc); g.add(cb);
     const lens = cyl(0.3, 0.42, std('#1a1a1a', { roughness: 0.3 }), 32); lens.position.set(cx, Y + T + 0.5, zc); g.add(lens);
     const glass = new THREE.Mesh(new THREE.CircleGeometry(0.2, 32), std('#2a3b6a', { metalness: 0.9, roughness: 0.05 })); glass.rotation.x = -Math.PI / 2; glass.position.set(cx, Y + T + 0.715, zc); g.add(glass);
     const rib = box(0.5, 0.03, 0.6, std('#c98a2b')); rib.position.set(cx - 0.6, Y + T + 0.03, zc); g.add(rib);
-    [cb, lens, glass].forEach(m => { m.userData = { tip: () => ({ t: 'OV3660 鏡頭', l: ['相機佔用 GPIO ' + B.camUsed.join('、'), '這些腳不能再接別的東西'] }) }; hoverables.push(m); });
+    const camLines = (B.camUsed && B.camUsed.length) ? ['相機佔用 GPIO ' + B.camUsed.join('、'), '這些腳不能再接別的東西'] : [B.camNote || '相機腳在板內。'];
+    [cb, lens, glass].forEach(m => { m.userData = { tip: () => ({ t: B.camName || 'OV3660 鏡頭', l: camLines }) }; hoverables.push(m); });
     objs.anchors.camera = V(cx, Y + T + 0.75, zc);
   }
   objs.anchors.board = V(xA + (xB - xA) * 0.3, Y + T, zc);
@@ -691,16 +694,17 @@ function renderUI() {
   // 注意事項＋待確認
   const warn = C.warn.length ? `<div class="box bad"><b>⚠ 設定檔腳位核對不符</b><ul>${C.warn.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : `<div class="box ok"><b>✓ 腳位自動核對通過</b><div>每條線的孔位都依板子實際腳序算過，和設定寫的 GPIO 一致。</div></div>`;
   $('#tab-safety').innerHTML = `<div class="box warnb"><b>接線安全</b><ul>${(p.safety || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` +
+    ((p.notes || []).length ? `<details class="notes"><summary>注意事項</summary><ul>${p.notes.map(s => `<li>${esc(s)}</li>`).join('')}</ul></details>` : '') +
     ((p.tbd || []).length ? `<div class="box tbd"><b>待確認</b><ul>${p.tbd.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : '') + warn +
     (p.sources ? `<p class="hint">資料來源：${esc(p.sources)}</p>` : '');
   // 腳位圖
   const pinChip = (pp) => {
     const ws = C.wires.filter(w => w.boardPin === pp); const w = ws[0];
     const cam = C.B.camUsed && C.B.camUsed.includes(pp.label);
-    const cls = 'pc' + (w ? ' used' : '') + (cam ? ' cam' : '') + (/GND/.test(pp.label) ? ' g' : '') + (/3V3|5V/.test(pp.label) ? ' v' : '');
+    const cls = 'pc' + (w ? ' used' : '') + (cam ? ' cam' : '') + (/GND/.test(pp.label) ? ' g' : '') + (/3V3|5V|VCC/.test(pp.label) ? ' v' : '');
     return `<span class="${cls}" title="${esc(pinTip(pp).l.join('\n'))}" style="${w ? `--c:${w.color}` : ''}">${esc(pp.label)}</span>`;
   };
-  $('#tab-pins').innerHTML = `<p class="hint">USB 在左、元件朝上。上排由左到右，下排由左到右。有顏色＝這次有接；📷＝相機佔用。滑鼠移到 3D 板子的腳上也看得到說明。</p>
+  $('#tab-pins').innerHTML = `<p class="hint">${esc(C.B.pinHint || 'USB 在左、元件朝上。上排由左到右，下排由左到右。有顏色＝這次有接；📷＝相機佔用。滑鼠移到 3D 板子的腳上也看得到說明。')}</p>
     <div class="pinrow"><small>上排</small>${C.pins.filter(x => x.row === 'top').map(pinChip).join('')}</div>
     <div class="pinrow"><small>下排</small>${C.pins.filter(x => x.row === 'bottom').map(pinChip).join('')}</div>
     <p class="hint">${esc(C.B.sources)}</p>`;

@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32-CAM＋OLED＋濕度計</title>
+<style>
+  body{font:16px/1.55 system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#222}
+  h1{font-size:1.35rem;margin:0 0 8px}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}
+  th,td{border:1px solid #ddd;padding:6px 8px;text-align:left}
+  th{background:#f4f4f4}
+  details{border:1px solid #e0b080;background:#fff8f1;border-radius:8px;padding:8px 12px;margin:12px 0}
+  summary{cursor:pointer;font-weight:700}
+  a{color:#1a5276}
+  code{background:#f4f4f4;padding:1px 4px;border-radius:3px}
+</style>
+<h1>ESP32-CAM＋OLED＋濕度計</h1>
+<p>AI-Thinker ESP32-CAM、0.96 吋 SPI OLED、LM393 濕度計。互動 3D 圖在 <a href="../../index.html#esp32cam-soil">#esp32cam-soil</a>。</p>
+<p>OLED 與濕度計都接 3V3。板子由 USB-TTL 從 5V 供電。AO 不接。</p>
+<table>
+<thead><tr><th>零件腳</th><th>ESP32-CAM</th><th>說明</th></tr></thead>
+<tbody>
+<tr><td>OLED GND</td><td>GND</td><td></td></tr>
+<tr><td>OLED VDD</td><td>3V3</td><td>只接 3V3</td></tr>
+<tr><td>OLED SCK</td><td>IO14</td><td></td></tr>
+<tr><td>OLED SDA</td><td>IO15</td><td>SPI MOSI</td></tr>
+<tr><td>OLED RES</td><td>IO12</td><td></td></tr>
+<tr><td>OLED DC</td><td>IO2</td><td></td></tr>
+<tr><td>OLED CS</td><td>GND</td><td>一直選取</td></tr>
+<tr><td>濕度計 VCC</td><td>3V3</td><td>不要接 5V</td></tr>
+<tr><td>濕度計 GND</td><td>GND</td><td></td></tr>
+<tr><td>濕度計 DO</td><td>IO13</td><td>INPUT</td></tr>
+<tr><td>濕度計 AO</td><td>不接</td><td>沒有可用的 ADC1</td></tr>
+</tbody>
+</table>
+<details>
+  <summary>注意事項</summary>
+  <ul>
+    <li>這組腳位會用到 IO2、IO12–IO15，SD 卡不能用。</li>
+    <li>不要把濕度計直接插上 ESP32-CAM 排針：那樣 DO 會接到 IO12（strap 腳），板子開不了機，而且模組會吃到 5V。</li>
+    <li>IO12、IO15、IO2 是 strap 腳。這裡只當 OLED 輸入，開機時安全。</li>
+  </ul>
+</details>
+<p>程式：<a href="esp32cam_soil/esp32cam_soil.ino">esp32cam_soil.ino</a>　腳位表：<a href="pins.csv">pins.csv</a></p>
+<p>編譯：板子選 AI Thinker ESP32-CAM，需要 Adafruit_SSD1306。</p>
